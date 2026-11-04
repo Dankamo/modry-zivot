@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router";
 import { SiteHeader } from "../components/site-header";
 import {
   readTables,
-  sampleTables,
   saveTables,
 } from "../lib/tables";
 
@@ -16,7 +15,7 @@ export function meta() {
 
 export default function Tables() {
   const navigate = useNavigate();
-  const [tables, setTables] = useState(sampleTables);
+  const [tables, setTables] = useState([]);
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
