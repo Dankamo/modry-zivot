@@ -13,7 +13,7 @@ export function SiteHeader() {
       <nav className="site-nav" aria-label="Hlavní navigace">
         <NavLink to="/" end>Domů</NavLink>
         <NavLink to="/tables">Tabulky</NavLink>
-        <Link to="/#about">O projektu</Link>
+        <NavLink to="/about">O projektu</NavLink>
         <NavLink to="/contact">Kontakt</NavLink>
       </nav>
       <div className="header-actions">
