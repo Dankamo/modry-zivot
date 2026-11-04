@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useLoaderData } from "react-router";
 import { SiteHeader } from "../components/site-header";
+<<<<<<< HEAD
 import { neon } from "@neondatabase/serverless";
 
 // Načtení tabulek z Vercel databáze přímo v React Routeru
@@ -14,6 +15,12 @@ export async function clientLoader() {
     return { tables: [], dbError: "Tabulky se nepodařilo načíst z databáze." };
   }
 }
+=======
+import {
+  readTables,
+  saveTables,
+} from "../lib/tables";
+>>>>>>> b640726b69d5b4658736a11048c2d061ca40da24
 
 export function meta() {
   return [
@@ -24,9 +31,13 @@ export function meta() {
 
 export default function Tables() {
   const navigate = useNavigate();
+<<<<<<< HEAD
   const { tables: initialTables, dbError } = useLoaderData();
 
   const [tables, setTables] = useState(initialTables || []);
+=======
+  const [tables, setTables] = useState([]);
+>>>>>>> b640726b69d5b4658736a11048c2d061ca40da24
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
