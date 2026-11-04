@@ -6,4 +6,5 @@ export default [
   route("tables/:tableId", "routes/table-detail.jsx"),
   route("login", "routes/auth.jsx"),
   route("register", "routes/register.jsx"),
+  route("contact", "routes/contact.jsx"),
 ] satisfies RouteConfig;
