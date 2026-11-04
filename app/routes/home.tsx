@@ -92,3 +92,38 @@ export default function Home() {
     </main>
   );
 }
+import { neon } from "@neondatabase/serverless";
+import type { Route } from "./+types/home";
+
+export async function clientAction({ request }: Route.ClientActionArgs) {
+  const formData = await request.formData();
+  const username = formData.get("username");
+  const password = formData.get("heslo"); // odpovídá name atributu v inputu
+
+  // Zde se připojíme k Neon/Vercel databázi
+  const sql = neon(`${import.meta.env.VITE_DATABASE_URL}`);
+
+  // Vložíme username a heslo do tvé tabulky "user"
+  await sql('INSERT INTO "user" (username, password_hash) VALUES ($1, $2)', [
+    username,
+    password,
+  ]);
+
+  return { success: true };
+}
+
+export default function Home() {
+  return (
+    <form method="post">
+      {/* Ujisti se, že inputy mají správné atributy name */}
+      <input
+        type="text"
+        placeholder="uživatelské jméno"
+        name="username"
+        required
+      />
+      <input type="password" placeholder="heslo" name="heslo" required />
+      <button type="submit">POKRAČOVAT</button>
+    </form>
+  );
+}
