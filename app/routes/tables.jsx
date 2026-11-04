@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLoaderData } from "react-router";
 import { SiteHeader } from "../components/site-header";
-import {
-  readTables,
-  sampleTables,
-  saveTables,
-} from "../lib/tables";
+import { neon } from "@neondatabase/serverless";
+
+// Načtení tabulek z Vercel databáze přímo v React Routeru
+export async function clientLoader() {
+  try {
+    const sql = neon(import.meta.env.VITE_DATABASE_URL);
+    const tables = await sql('SELECT * FROM "tables" ORDER BY id DESC');
+    return { tables, dbError: null };
+  } catch (err) {
+    console.error(err);
+    return { tables: [], dbError: "Tabulky se nepodařilo načíst z databáze." };
+  }
+}
 
 export function meta() {
   return [
@@ -16,49 +24,52 @@ export function meta() {
 
 export default function Tables() {
   const navigate = useNavigate();
-  const [tables, setTables] = useState(sampleTables);
+  const { tables: initialTables, dbError } = useLoaderData();
+
+  const [tables, setTables] = useState(initialTables || []);
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    try {
-      setTables(readTables());
-    } catch {
-      setError("Tabulky se nepodařilo načíst. Zkus obnovit stránku.");
-    }
-  }, []);
+  const [error, setError] = useState(dbError || "");
 
   const visibleTables = useMemo(
     () =>
       tables.filter((table) =>
-        table.name.toLocaleLowerCase("cs").includes(query.toLocaleLowerCase("cs")),
+        table.name
+          .toLocaleLowerCase("cs")
+          .includes(query.toLocaleLowerCase("cs")),
       ),
     [query, tables],
   );
 
-  function createTable(event) {
+  async function createTable(event) {
     event.preventDefault();
     const name = newName.trim();
     if (!name) return;
-    const table = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      name,
-      lastEdited: new Intl.DateTimeFormat("cs-CZ").format(new Date()),
-      icon: "▦",
-      tone: "blue",
-    };
-    const updated = [table, ...tables];
+
     try {
-      saveTables(updated);
+      const sql = neon(import.meta.env.VITE_DATABASE_URL);
+      const lastEdited = new Intl.DateTimeFormat("cs-CZ").format(new Date());
+      const icon = "▦";
+      const tone = "blue";
+
+      // Vložení nové tabulky do Vercel databáze
+      const result = await sql(
+        'INSERT INTO "tables" (name, last_edited, icon, tone) VALUES ($1, $2, $3, $4) RETURNING *',
+        [name, lastEdited, icon, tone],
+      );
+
+      const newTable = result[0];
+      const updated = [newTable, ...tables];
+
       setTables(updated);
       setCreating(false);
       setNewName("");
       setError("");
-      navigate(`/tables/${table.id}`);
-    } catch {
-      setError("Tabulku se nepodařilo uložit. Zkontroluj úložiště prohlížeče.");
+      navigate(`/tables/${newTable.id}`);
+    } catch (err) {
+      console.error(err);
+      setError("Tabulku se nepodařilo uložit do databáze.");
     }
   }
 
@@ -69,9 +80,16 @@ export default function Tables() {
         <div className="page-heading">
           <div>
             <h1 id="tables-title">Moje tabulky</h1>
-            <p>Zde najdeš všechny své tabulky. Otevři tabulku a pokračuj ve svých plánech.</p>
+            <p>
+              Zde najdeš všechny své tabulky. Otevři tabulku a pokračuj ve svých
+              plánech.
+            </p>
           </div>
-          <button className="button" type="button" onClick={() => setCreating(true)}>
+          <button
+            className="button"
+            type="button"
+            onClick={() => setCreating(true)}
+          >
             <span aria-hidden="true">＋</span> Vytvořit novou tabulku
           </button>
         </div>
@@ -87,34 +105,71 @@ export default function Tables() {
           />
         </label>
 
-        {error && <p className="inline-error" role="alert">{error}</p>}
+        {error && (
+          <p className="inline-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <div className="table-list">
           {visibleTables.map((table) => (
-            <Link className="table-list-item" key={table.id} to={`/tables/${table.id}`}>
-              <span className={`table-icon ${table.tone}`} aria-hidden="true">{table.icon}</span>
+            <Link
+              className="table-list-item"
+              key={table.id}
+              to={`/tables/${table.id}`}
+            >
+              <span className={`table-icon ${table.tone}`} aria-hidden="true">
+                {table.icon}
+              </span>
               <span className="table-summary">
                 <strong>{table.name}</strong>
-                <small>Naposledy upraveno: {table.lastEdited}</small>
+                <small>
+                  Naposledy upraveno: {table.last_edited || table.lastEdited}
+                </small>
               </span>
-              <span className="table-arrow" aria-hidden="true">›</span>
+              <span className="table-arrow" aria-hidden="true">
+                ›
+              </span>
             </Link>
           ))}
           {visibleTables.length === 0 && (
             <div className="empty-state">
-              <strong>{query ? "Žádné odpovídající tabulky" : "Zatím tu nejsou žádné tabulky"}</strong>
-              <span>{query ? "Zkus jiné hledané slovo." : "Vytvoř si první tabulku a začni plánovat."}</span>
+              <strong>
+                {query
+                  ? "Žádné odpovídající tabulky"
+                  : "Zatím tu nejsou žádné tabulky"}
+              </strong>
+              <span>
+                {query
+                  ? "Zkus jiné hledané slovo."
+                  : "Vytvoř si první tabulku a začni plánovat."}
+              </span>
             </div>
           )}
         </div>
       </section>
 
       {creating && (
-        <div className="dialog-backdrop" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setCreating(false);
-        }}>
-          <section className="dialog-card" role="dialog" aria-modal="true" aria-labelledby="create-title">
-            <button className="dialog-close" type="button" aria-label="Zavřít" onClick={() => setCreating(false)}>×</button>
+        <div
+          className="dialog-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setCreating(false);
+          }}
+        >
+          <section
+            className="dialog-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-title"
+          >
+            <button
+              className="dialog-close"
+              type="button"
+              aria-label="Zavřít"
+              onClick={() => setCreating(false)}
+            >
+              ×
+            </button>
             <p className="eyebrow">NOVÁ TABULKA</p>
             <h2 id="create-title">Jak ji pojmenujeme?</h2>
             <form onSubmit={createTable}>
@@ -129,8 +184,16 @@ export default function Tables() {
                 required
               />
               <div className="dialog-actions">
-                <button className="button button-muted" type="button" onClick={() => setCreating(false)}>Zrušit</button>
-                <button className="button" type="submit">Vytvořit tabulku</button>
+                <button
+                  className="button button-muted"
+                  type="button"
+                  onClick={() => setCreating(false)}
+                >
+                  Zrušit
+                </button>
+                <button className="button" type="submit">
+                  Vytvořit tabulku
+                </button>
               </div>
             </form>
           </section>
