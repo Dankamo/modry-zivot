@@ -14,7 +14,7 @@ export function SiteHeader() {
         <NavLink to="/" end>Domů</NavLink>
         <NavLink to="/tables">Tabulky</NavLink>
         <Link to="/#about">O projektu</Link>
-        <Link to="/#contact">Kontakt</Link>
+        <NavLink to="/contact">Kontakt</NavLink>
       </nav>
       <div className="header-actions">
         <div className="notification-wrap">
