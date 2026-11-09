@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { SiteHeader } from "../components/site-header";
-import { readTables, saveTables, sampleTables } from "../lib/tables";
+import { readTables, saveTables } from "../lib/tables";
 
-const starterHabits = [
-  "Voda", "Čtení", "Pohyb", "Spánek", "Učení", "Bez cukru",
-  "Meditace", "Venku", "Úklid", "Denník", "Vitamíny", "Protažení",
-];
 const habitIcons = ["♨", "▤", "↔", "☾", "◇", "⊘", "❀", "☼", "⌁", "▣", "⌁", "↗"];
 
 function monthStorageKey(tableId, year, month) {
@@ -23,10 +19,8 @@ export function meta() {
 export default function TableDetail() {
   const { tableId = "" } = useParams();
   const navigate = useNavigate();
-  const [tableName, setTableName] = useState(
-    sampleTables.find((table) => table.id === tableId)?.name ?? "Můj měsíční přehled",
-  );
-  const [habits, setHabits] = useState(starterHabits);
+  const [tableName, setTableName] = useState("");
+  const [habits, setHabits] = useState([]);
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1));
   const [checks, setChecks] = useState({});
   const [filter, setFilter] = useState("all");
@@ -51,6 +45,7 @@ export default function TableDetail() {
         setNotFound(true);
         return;
       }
+      setNotFound(false);
       setTableName(currentTable.name);
       const storedHabits = window.localStorage.getItem(`modry-zivot-habits-${tableId}`);
       if (storedHabits) {
@@ -78,17 +73,7 @@ export default function TableDetail() {
         }
         setChecks(parsed);
       } else {
-        const seeded = Object.fromEntries(
-          Array.from({ length: daysInMonth }, (_, dayIndex) =>
-            habits.map((_, habitIndex) => {
-              const day = dayIndex + 1;
-              const checked = day <= Math.round(daysInMonth * 0.58) &&
-                (habitIndex === 0 || (day * 3 + habitIndex * 7) % 11 < 6);
-              return [`${day}-${habitIndex}`, checked];
-            }),
-          ).flat(),
-        );
-        setChecks(seeded);
+        setChecks({});
       }
     } catch {
       setError("Pokrok se nepodařilo načíst. Zkus obnovit stránku.");

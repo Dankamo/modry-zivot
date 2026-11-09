@@ -1,16 +1,30 @@
 export const TABLES_STORAGE_KEY = "modry-zivot-tables";
 
-export const sampleTables = [
-  { id: "muj-mesicni-prehled", name: "Můj měsíční přehled", lastEdited: "12. 5. 2025", icon: "▦", tone: "blue" },
-  { id: "moje-cile", name: "Moje cíle", lastEdited: "10. 5. 2025", icon: "◎", tone: "green" },
-  { id: "plan-projektu", name: "Plán projektu", lastEdited: "8. 5. 2025", icon: "▥", tone: "purple" },
-  { id: "nakupy", name: "Nákupy", lastEdited: "5. 5. 2025", icon: "☑", tone: "yellow" },
-  { id: "tym", name: "Tým", lastEdited: "2. 5. 2025", icon: "♧", tone: "red" },
-];
+const demoTableIds = new Set([
+  "muj-mesicni-prehled",
+  "moje-cile",
+  "plan-projektu",
+  "nakupy",
+  "tym",
+]);
+
+function removeDemoData() {
+  for (const id of demoTableIds) {
+    window.localStorage.removeItem(`modry-zivot-habits-${id}`);
+    const progressPrefix = `modry-zivot-progress-${id}-`;
+    for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+      const key = window.localStorage.key(index);
+      if (key?.startsWith(progressPrefix)) {
+        window.localStorage.removeItem(key);
+      }
+    }
+  }
+}
 
 export function readTables() {
+  removeDemoData();
   const saved = window.localStorage.getItem(TABLES_STORAGE_KEY);
-  if (!saved) return sampleTables;
+  if (!saved) return [];
   const parsed = JSON.parse(saved);
   if (
     !Array.isArray(parsed) ||
@@ -25,7 +39,11 @@ export function readTables() {
   ) {
     throw new Error("Uložené tabulky mají neplatný formát.");
   }
-  return parsed;
+  const tables = parsed.filter((table) => !demoTableIds.has(table.id));
+  if (tables.length !== parsed.length) {
+    saveTables(tables);
+  }
+  return tables;
 }
 
 export function saveTables(tables) {
