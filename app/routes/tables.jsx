@@ -1,26 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useLoaderData } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { SiteHeader } from "../components/site-header";
-<<<<<<< HEAD
-import { neon } from "@neondatabase/serverless";
-
-// Načtení tabulek z Vercel databáze přímo v React Routeru
-export async function clientLoader() {
-  try {
-    const sql = neon(import.meta.env.VITE_DATABASE_URL);
-    const tables = await sql('SELECT * FROM "tables" ORDER BY id DESC');
-    return { tables, dbError: null };
-  } catch (err) {
-    console.error(err);
-    return { tables: [], dbError: "Tabulky se nepodařilo načíst z databáze." };
-  }
-}
-=======
-import {
-  readTables,
-  saveTables,
-} from "../lib/tables";
->>>>>>> b640726b69d5b4658736a11048c2d061ca40da24
+import { readTables, saveTables } from "../lib/tables";
 
 export function meta() {
   return [
@@ -31,17 +12,19 @@ export function meta() {
 
 export default function Tables() {
   const navigate = useNavigate();
-<<<<<<< HEAD
-  const { tables: initialTables, dbError } = useLoaderData();
-
-  const [tables, setTables] = useState(initialTables || []);
-=======
   const [tables, setTables] = useState([]);
->>>>>>> b640726b69d5b4658736a11048c2d061ca40da24
   const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
-  const [error, setError] = useState(dbError || "");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    try {
+      setTables(readTables());
+    } catch {
+      setError("Tabulky se nepodařilo načíst. Zkus obnovit stránku.");
+    }
+  }, []);
 
   const visibleTables = useMemo(
     () =>
@@ -53,34 +36,27 @@ export default function Tables() {
     [query, tables],
   );
 
-  async function createTable(event) {
+  function createTable(event) {
     event.preventDefault();
     const name = newName.trim();
     if (!name) return;
-
+    const table = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      name,
+      lastEdited: new Intl.DateTimeFormat("cs-CZ").format(new Date()),
+      icon: "▦",
+      tone: "blue",
+    };
+    const updated = [table, ...tables];
     try {
-      const sql = neon(import.meta.env.VITE_DATABASE_URL);
-      const lastEdited = new Intl.DateTimeFormat("cs-CZ").format(new Date());
-      const icon = "▦";
-      const tone = "blue";
-
-      // Vložení nové tabulky do Vercel databáze
-      const result = await sql(
-        'INSERT INTO "tables" (name, last_edited, icon, tone) VALUES ($1, $2, $3, $4) RETURNING *',
-        [name, lastEdited, icon, tone],
-      );
-
-      const newTable = result[0];
-      const updated = [newTable, ...tables];
-
+      saveTables(updated);
       setTables(updated);
       setCreating(false);
       setNewName("");
       setError("");
-      navigate(`/tables/${newTable.id}`);
-    } catch (err) {
-      console.error(err);
-      setError("Tabulku se nepodařilo uložit do databáze.");
+      navigate(`/tables/${table.id}`);
+    } catch {
+      setError("Tabulku se nepodařilo uložit. Zkontroluj úložiště prohlížeče.");
     }
   }
 
@@ -134,9 +110,7 @@ export default function Tables() {
               </span>
               <span className="table-summary">
                 <strong>{table.name}</strong>
-                <small>
-                  Naposledy upraveno: {table.last_edited || table.lastEdited}
-                </small>
+                <small>Naposledy upraveno: {table.lastEdited}</small>
               </span>
               <span className="table-arrow" aria-hidden="true">
                 ›
