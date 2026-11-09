@@ -98,3 +98,14 @@ This template comes with [Tailwind CSS](https://tailwindcss.com/) already config
 ---
 
 Built with ❤️ using React Router.
+
+## Database-backed accounts
+
+Set these server-side variables in `.env.development.local` for local development and in the deployment environment for production:
+
+```env
+DATABASE_URL=postgresql://...
+SESSION_SECRET=<at least 32 random characters>
+```
+
+Do not use the `VITE_` prefix for `DATABASE_URL`; connection strings must not be exposed to browser code. Generate a session secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` and keep environment files out of source control. The account table is expected to contain `id`, `username`, `email`, and `password_hash` columns; passwords are stored as bcrypt hashes.

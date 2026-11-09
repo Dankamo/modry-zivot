@@ -1,37 +1,36 @@
 import { AuthForm } from "./auth";
-import { sql } from "../lib/database.js";
-import { redirect } from "react-router";
+import { getSql } from "../lib/database.server";
+import { createUserSession } from "../lib/auth.server";
 import bcrypt from "bcryptjs";
 
-export async function clientLoader() {
-  const users = await sql`SELECT * FROM "user"`;
-  return { users };
-}
-
-export async function clientAction({ request }) {
+export async function action({ request }) {
   const formData = await request.formData();
-  const username = formData.get("username");
-  const email = formData.get("email");
-  const password = formData.get("password");
+  const username = String(formData.get("username") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
+  if (!username || !email || password.length < 8) {
+    return { error: "Vyplň všechna pole. Heslo musí mít alespoň 8 znaků." };
+  }
 
   try {
-    // Vygenerování bezpečné soli a zahashování hesla
     const salt = await bcrypt.genSalt(12);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    // Vložení uživatele s hashovaným heslem a e-mailem do Neon databáze
-    await sql`
+    const [user] = await getSql()`
       INSERT INTO "user" (username, email, password_hash) 
       VALUES (${username}, ${email}, ${passwordHash})
+      RETURNING id, username, email
     `;
 
-    // Po úspěšné registraci přesměrování na stránku s tabulkami
-    return redirect("/tables");
-  } catch (err) {
-    console.error("Chyba při registraci do DB:", err);
+    return createUserSession(user, "/profile");
+  } catch (error) {
+    console.error("Chyba při registraci do DB:", error);
     return {
       error:
-        "Registrace se nezdařila. Uživatelské jméno nebo e-mail možná již existuje.",
+        error instanceof Error && error.message.includes("SESSION_SECRET")
+          ? "Registrace zatím není nakonfigurovaná. Chybí SESSION_SECRET."
+          : "Registrace se nezdařila. Uživatelské jméno nebo e-mail možná již existuje.",
     };
   }
 }

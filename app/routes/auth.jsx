@@ -1,6 +1,46 @@
 import { useState } from "react";
-import { Link, Form } from "react-router"; // Přidáno Form z react-router
+import { Form, Link, useActionData } from "react-router";
 import { SiteHeader } from "../components/site-header";
+import bcrypt from "bcryptjs";
+import { getSql } from "../lib/database.server";
+import { createUserSession } from "../lib/auth.server";
+
+export async function action({ request }) {
+  const formData = await request.formData();
+  const identifier = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
+  if (!identifier || !password) {
+    return { error: "Vyplň e-mail nebo uživatelské jméno a heslo." };
+  }
+
+  try {
+    const [user] = await getSql()`
+      SELECT id, username, email, password_hash
+      FROM "user"
+      WHERE lower(email) = lower(${identifier})
+        OR lower(username) = lower(${identifier})
+      LIMIT 1
+    `;
+
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      return { error: "Nesprávné přihlašovací údaje." };
+    }
+
+    return createUserSession(
+      { id: user.id, username: user.username, email: user.email },
+      "/profile",
+    );
+  } catch (error) {
+    console.error("Přihlášení selhalo:", error);
+    return {
+      error:
+        error instanceof Error && error.message.includes("SESSION_SECRET")
+          ? "Přihlášení zatím není nakonfigurované. Chybí SESSION_SECRET."
+          : "Přihlášení se nepodařilo. Zkontroluj připojení k databázi.",
+    };
+  }
+}
 
 export function meta() {
   return [
@@ -11,6 +51,7 @@ export function meta() {
 
 export function AuthForm({ isRegister }) {
   const [showPassword, setShowPassword] = useState(false);
+  const actionData = useActionData();
 
   return (
     <main className="app-page">
@@ -25,7 +66,6 @@ export function AuthForm({ isRegister }) {
               : "Přihlas se ke svým tabulkám."}
           </p>
 
-          {/* Změněno z <form onSubmit=...> na <Form method="post"> */}
           <Form className="auth-form" method="post">
             {isRegister && (
               <>
@@ -38,12 +78,15 @@ export function AuthForm({ isRegister }) {
                 />
               </>
             )}
-            <label htmlFor="auth-email">E-mail</label>
+            <label htmlFor="auth-email">
+              {isRegister ? "E-mail" : "E-mail nebo uživatelské jméno"}
+            </label>
             <input
               id="auth-email"
               name="email"
-              type="email"
-              autoComplete="email"
+              type={isRegister ? "email" : "text"}
+              autoComplete={isRegister ? "email" : "username"}
+              placeholder={isRegister ? "tvuj@email.cz" : "e-mail nebo uživatelské jméno"}
               required
             />
             <label htmlFor="auth-password">Heslo</label>
@@ -67,6 +110,9 @@ export function AuthForm({ isRegister }) {
             <button className="button auth-submit" type="submit">
               {isRegister ? "Vytvořit účet" : "Přihlásit se"}
             </button>
+            {actionData?.error && (
+              <p className="inline-error" role="alert">{actionData.error}</p>
+            )}
           </Form>
 
           <p className="auth-switch">

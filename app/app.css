@@ -1706,6 +1706,72 @@ a {
   text-decoration: underline;
 }
 
+.profile-content {
+  width: min(100% - 40px, 620px);
+  margin: 0 auto;
+  padding: 64px 0;
+}
+
+.profile-content h1 {
+  margin: 12px 0 24px;
+  color: #172b50;
+  font-size: clamp(30px, 5vw, 40px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.profile-card {
+  padding: 26px;
+  border: 1px solid #e2eaf4;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 40px rgba(32, 77, 130, 0.07);
+}
+
+.profile-avatar {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e6f2ff;
+  color: #1979e5;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.profile-card dl {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.profile-card dl > div {
+  display: grid;
+  gap: 5px;
+}
+
+.profile-card dt {
+  color: #71819a;
+  font-size: 12px;
+}
+
+.profile-card dd {
+  margin: 0;
+  color: #203755;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid #e8eef6;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

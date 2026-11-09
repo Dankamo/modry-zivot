@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useRouteLoaderData } from "react-router";
 
 export function SiteHeader() {
   const [showNotifications, setShowNotifications] = useState(false);
+  const { user } = useRouteLoaderData("root") ?? {};
 
   return (
     <header className="site-header">
@@ -34,8 +35,13 @@ export function SiteHeader() {
             </div>
           )}
         </div>
-        <Link className="profile-button" to="/login" aria-label="Přihlášení">
-          <span aria-hidden="true">●</span>
+        <Link
+          className="profile-button"
+          to={user ? "/profile" : "/login"}
+          aria-label={user ? `Profil uživatele ${user.username}` : "Přihlášení"}
+          title={user ? user.username : "Přihlášení"}
+        >
+          <span aria-hidden="true">{user?.username?.charAt(0)?.toUpperCase() ?? "●"}</span>
         </Link>
       </div>
     </header>

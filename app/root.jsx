@@ -7,7 +7,12 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { getUser } from "./lib/auth.server";
 import stylesheet from "./app.css?url";
+
+export async function loader({ request }) {
+  return { user: await getUser(request) };
+}
 
 export const links = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
