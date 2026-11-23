@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { SiteHeader } from "../components/site-header";
-import { readTables, saveTables, sampleTables } from "../lib/tables";
+import { readTables, saveTables } from "../lib/tables";
 
 const starterHabits = [
   "Voda",
@@ -34,8 +34,8 @@ export default function TableDetail() {
   const { tableId = "" } = useParams();
   const navigate = useNavigate();
   const [tableName, setTableName] = useState(
-    sampleTables.find((table) => table.id === tableId)?.name ??
-      "Můj měsíční přehled",
+    /*sampleTables.find((table) => table.id === tableId)?.name ??*/
+    "Můj měsíční přehled",
   );
   const [habits, setHabits] = useState(starterHabits);
   const [month, setMonth] = useState(
