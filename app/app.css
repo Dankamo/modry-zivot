@@ -1657,119 +1657,79 @@ a {
   position: relative;
 }
 
-.auth-form .password-field input {
-  padding-right: 82px;
+.password-field input {
+  padding-right: 78px;
 }
 
 .password-toggle {
   position: absolute;
   top: 50%;
-  right: 10px;
-  padding: 5px;
+  right: 12px;
+  padding: 4px;
   transform: translateY(-50%);
   border: 0;
   background: transparent;
-  color: #617895;
+  color: #626262;
   cursor: pointer;
   font-size: 11px;
 }
 
-.auth-submit {
-  width: 100%;
-  margin-top: 8px;
+.password-toggle:hover,
+.auth-switch button:hover {
+  color: #111;
 }
 
 .auth-switch {
-  margin: 20px 0 0;
-  color: #71819a;
-  font-size: 12px;
-  text-align: center;
+  margin: 8px 0 16px;
+  color: #686868;
+  font-size: 11px;
 }
 
-.auth-switch a,
-.auth-back {
-  color: #1777df;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.auth-back {
-  display: block;
-  margin-top: 18px;
-  color: #71819a;
-  font-size: 12px;
-  text-align: center;
-}
-
-.auth-back:hover,
-.auth-switch a:hover {
+.auth-switch button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #454545;
+  cursor: pointer;
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-.profile-content {
-  width: min(100% - 40px, 620px);
+.auth-submit {
+  display: block;
+  width: min(100%, 220px);
+  min-height: 42px;
   margin: 0 auto;
-  padding: 64px 0;
-}
-
-.profile-content h1 {
-  margin: 12px 0 24px;
-  color: #172b50;
-  font-size: clamp(30px, 5vw, 40px);
-  font-weight: 750;
-  letter-spacing: -0.04em;
-}
-
-.profile-card {
-  padding: 26px;
-  border: 1px solid #e2eaf4;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 14px 40px rgba(32, 77, 130, 0.07);
-}
-
-.profile-avatar {
-  display: grid;
-  width: 58px;
-  height: 58px;
-  place-items: center;
-  border-radius: 50%;
-  background: #e6f2ff;
-  color: #1979e5;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.profile-card dl {
-  display: grid;
-  gap: 16px;
-  margin: 24px 0;
-}
-
-.profile-card dl > div {
-  display: grid;
-  gap: 5px;
-}
-
-.profile-card dt {
-  color: #71819a;
+  border: 0;
+  border-radius: 999px;
+  background: #454545;
+  color: #fff;
+  cursor: pointer;
   font-size: 12px;
+  font-weight: 500;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
 }
 
-.profile-card dd {
-  margin: 0;
-  color: #203755;
-  font-size: 14px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.auth-submit:hover {
+  transform: translateY(-1px);
+  background: #292929;
 }
 
-.profile-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 18px;
-  border-top: 1px solid #e8eef6;
+.auth-submit:focus-visible,
+.password-toggle:focus-visible,
+.auth-switch button:focus-visible {
+  outline: 2px solid #343434;
+  outline-offset: 3px;
+}
+
+.auth-notice {
+  min-height: 16px;
+  margin: 9px 0 0;
+  color: #686868;
+  text-align: center;
+  font-size: 11px;
 }
 
 .sr-only {
@@ -2108,5 +2068,32 @@ a {
 
   .about-cta .button {
     align-self: flex-start;
+@keyframes auth-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 18vh 18px 36px;
+  }
+
+  .auth-form {
+    padding: 26px 20px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
