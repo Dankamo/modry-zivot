@@ -17,7 +17,7 @@ export function meta() {
   ];
 }
 
-export async function clientAction({ request }) {
+export async function action({ request }) {
   const formData = await request.formData();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
@@ -34,9 +34,8 @@ export async function clientAction({ request }) {
       return { error: "Špatný e-mail nebo heslo." };
     }
 
-    // Uložení přihlášeného uživatele do prohlížeče
-    window.localStorage.setItem(
-      "modry-zivot-user",
+    // Přihlášený uživatel se uloží do cookie (platnost 30 dní)
+    const value = encodeURIComponent(
       JSON.stringify({
         id: user.id,
         username: user.username,
@@ -44,7 +43,11 @@ export async function clientAction({ request }) {
       }),
     );
 
-    return redirect("/tables");
+    return redirect("/tables", {
+      headers: {
+        "Set-Cookie": `modry-zivot-user=${value}; Path=/; Max-Age=2592000; SameSite=Lax; Secure`,
+      },
+    });
   } catch (err) {
     console.error("Chyba při přihlášení:", err);
     return { error: "Přihlášení se nezdařilo. Zkus to prosím znovu." };
