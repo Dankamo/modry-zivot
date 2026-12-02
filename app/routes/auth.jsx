@@ -24,7 +24,7 @@ export async function action({ request }) {
 
   try {
     const [user] = await sql`
-      SELECT id, username, email, password_hash
+      SELECT username, email, password_hash
       FROM "user"
       WHERE email = ${email}
       LIMIT 1
@@ -36,11 +36,7 @@ export async function action({ request }) {
 
     // Přihlášený uživatel se uloží do cookie (platnost 30 dní)
     const value = encodeURIComponent(
-      JSON.stringify({
-        id: user.id,
-        username: user.username,
-        email: user.email,
-      }),
+      JSON.stringify({ username: user.username, email: user.email }),
     );
 
     return redirect("/tables", {
