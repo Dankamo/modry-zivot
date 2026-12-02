@@ -8,4 +8,6 @@ export default [
   route("register", "routes/register.jsx"),
   route("about", "routes/about.jsx"),
   route("contact", "routes/contact.jsx"),
+  route("api/tables", "routes/api.tables.jsx"),
+  route("api/tables/:id", "routes/api.tables.$id.jsx"),
 ] satisfies RouteConfig;

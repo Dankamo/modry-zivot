@@ -8,6 +8,7 @@ import {
 } from "react-router";
 
 import stylesheet from "./app.css?url";
+import { pullFromDb, startAutoSync } from "./lib/tables";
 
 export const links = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -22,6 +23,22 @@ export const links = () => [
   },
   { rel: "stylesheet", href: stylesheet },
 ];
+
+// Při načtení webu stáhne tabulky z Neonu a zapne automatické ukládání
+export async function clientLoader() {
+  startAutoSync();
+  try {
+    await pullFromDb();
+  } catch (err) {
+    console.error("Načtení z databáze selhalo:", err);
+  }
+  return null;
+}
+clientLoader.hydrate = true;
+
+export function HydrateFallback() {
+  return <p style={{ padding: 24 }}>Načítám…</p>;
+}
 
 export function Layout({ children }) {
   return (
