@@ -1,6 +1,14 @@
 import { useState } from "react";
-import { Link, Form } from "react-router"; // Přidáno Form z react-router
+import {
+  Link,
+  Form,
+  redirect,
+  useActionData,
+  useNavigation,
+} from "react-router";
+import bcrypt from "bcryptjs";
 import { SiteHeader } from "../components/site-header";
+import { sql } from "../lib/database.js";
 
 export function meta() {
   return [
@@ -9,8 +17,45 @@ export function meta() {
   ];
 }
 
+export async function clientAction({ request }) {
+  const formData = await request.formData();
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
+  try {
+    const [user] = await sql`
+      SELECT id, username, email, password_hash
+      FROM "user"
+      WHERE email = ${email}
+      LIMIT 1
+    `;
+
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      return { error: "Špatný e-mail nebo heslo." };
+    }
+
+    // Uložení přihlášeného uživatele do prohlížeče
+    window.localStorage.setItem(
+      "modry-zivot-user",
+      JSON.stringify({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+      }),
+    );
+
+    return redirect("/tables");
+  } catch (err) {
+    console.error("Chyba při přihlášení:", err);
+    return { error: "Přihlášení se nezdařilo. Zkus to prosím znovu." };
+  }
+}
+
 export function AuthForm({ isRegister }) {
   const [showPassword, setShowPassword] = useState(false);
+  const actionData = useActionData();
+  const navigation = useNavigation();
+  const isSubmitting = navigation.state === "submitting";
 
   return (
     <main className="app-page">
@@ -25,7 +70,6 @@ export function AuthForm({ isRegister }) {
               : "Přihlas se ke svým tabulkám."}
           </p>
 
-          {/* Změněno z <form onSubmit=...> na <Form method="post"> */}
           <Form className="auth-form" method="post">
             {isRegister && (
               <>
@@ -64,8 +108,27 @@ export function AuthForm({ isRegister }) {
                 {showPassword ? "Skrýt" : "Zobrazit"}
               </button>
             </div>
-            <button className="button auth-submit" type="submit">
-              {isRegister ? "Vytvořit účet" : "Přihlásit se"}
+
+            {actionData?.error && (
+              <p
+                className="auth-error"
+                role="alert"
+                style={{ color: "#c0392b", margin: 0 }}
+              >
+                {actionData.error}
+              </p>
+            )}
+
+            <button
+              className="button auth-submit"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? "Moment…"
+                : isRegister
+                  ? "Vytvořit účet"
+                  : "Přihlásit se"}
             </button>
           </Form>
 
